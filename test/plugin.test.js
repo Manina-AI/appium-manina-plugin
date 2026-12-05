@@ -89,18 +89,18 @@ test('API key path posts to /v1/locate with the key', async () => {
   assert.deepEqual(JSON.parse(req.init.body), { image: 'AAAA', text: 'Login', min_present: 0.6 });
 });
 
-test('account path refreshes the ID token and posts to the account route', async () => {
+test('account path refreshes the ID token and calls the model API directly, like a key', async () => {
   const urls = [];
   const fetchImpl = async (url, init) => {
     urls.push(url);
     if (url.startsWith('https://securetoken')) return new Response(JSON.stringify({ id_token: 'idt', expires_in: '3600' }));
     assert.equal(init.headers.Authorization, 'Bearer idt');
-    return new Response(JSON.stringify({ ...hit, present_prob: 0.8, confidence: 0.55 }));
+    assert.deepEqual(JSON.parse(init.body), { image: 'AAAA', text: 'Login', min_present: 0.6 });
+    return new Response(JSON.stringify(hit));
   };
   const locate = makeLocator({ apiKey: '', account: { type: 'oauth', refresh: 'r', firebaseApiKey: 'k', env: { api: 'https://api.example' } }, fetchImpl });
-  const out = await locate('AAAA', 'Login', 0.6);
-  assert.equal(urls[1], 'https://api.example/api/playground/locate');
-  assert.equal(out.on_screen, false); // confidence 0.55 < 0.6
+  await locate('AAAA', 'Login', 0.6);
+  assert.match(urls[1], /llm\.manina\.ai\/v1\/locate$/);
 });
 
 test('402 explains how to top up; signed out explains how to sign in', async () => {
