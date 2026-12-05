@@ -86,17 +86,17 @@ hit = driver.execute_script("manina: locate", {"description": "购物车图标"}
 
 ## 速度
 
-2026-12-05 实测：安卓模拟器（1080x2400），Appium 3 + UiAutomator2，从亚洲连新加坡 API，10 轮：
+2026-12-05 实测，从亚洲连新加坡 API，Appium 3 + UiAutomator2，每项 10 轮，取中位数：
 
-| 步骤 | 中位数 |
-| --- | --- |
-| driver 截图 | 522 ms |
-| 定位往返（上传 + 模型 + 返回） | 1,096 ms |
-| 其中服务端模型 | 102 ms |
-| 整个 `find_element` | 1,615 ms |
+| 设备和界面 | driver 截图 | 定位往返 | 其中模型 | 整个 `find_element` |
+| --- | --- | --- | --- | --- |
+| Redmi Note 11（Android 13），计算器 | 696 ms | 831 ms | 101 ms | 1,579 ms |
+| Redmi Note 11，MIUI 桌面 | 3,648 ms | 1,076 ms | 104 ms | 4,782 ms |
+| 安卓模拟器（1080x2400），桌面 | 522 ms | 1,096 ms | 102 ms | 1,615 ms |
 
-插件在上传前把截图缩成 540 像素宽的 JPEG（约 80 KB，原图 1 到 2 MB），同一测试里往返从 2.4 秒降到 1.1 秒。剩下的时间主要是 driver 截图和网络；离新加坡更近，或者用 `MANINA_API_KEY` 直连 llm.manina.ai，会更快。
+模型本身约 0.1 秒，其余是 driver 截图和网络。MIUI 桌面慢，是因为 driver 自己在那里截图要 3.6 秒（直接用 Appium 截图也一样）。插件上传前把截图缩成 540 像素宽的 JPEG（约 55 到 115 KB，原图 1 到 2 MB），模拟器上往返从 2.4 秒降到 1.1 秒。
 
+Redmi 真机验证：用描述依次点 C、9、×、6、=，计算器显示 54；点设置图标打开了设置；不存在的元素报 NoSuchElement；`manina: tap` 正常。
 ## 原理
 
 1. `find_element("-manina", 描述)` 通过你的 driver 截一张图。

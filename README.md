@@ -86,17 +86,17 @@ If the element is not on screen, `find_element` raises `NoSuchElementError` (and
 
 ## Speed
 
-Measured 2026-12-05, Android emulator (1080x2400), Appium 3 + UiAutomator2, from Asia to the Singapore API, 10 runs:
+Measured 2026-12-05 from Asia to the Singapore API, Appium 3 + UiAutomator2, 10 runs each, p50:
 
-| Step | p50 |
-| --- | --- |
-| Driver screenshot | 522 ms |
-| Locate round trip (upload + model + answer) | 1,096 ms |
-| of which the model on the server | 102 ms |
-| Whole `find_element` | 1,615 ms |
+| Device and screen | Driver screenshot | Locate round trip | of which the model | Whole `find_element` |
+| --- | --- | --- | --- | --- |
+| Redmi Note 11 (Android 13), Calculator | 696 ms | 831 ms | 101 ms | 1,579 ms |
+| Redmi Note 11, MIUI home screen | 3,648 ms | 1,076 ms | 104 ms | 4,782 ms |
+| Android emulator (1080x2400), home screen | 522 ms | 1,096 ms | 102 ms | 1,615 ms |
 
-The plugin shrinks each screenshot to a 540 px wide JPEG before upload (about 80 KB instead of 1 to 2 MB), which cut the round trip from 2.4 s to 1.1 s in the same test. Most of what remains is the driver's screenshot and the network; closer to Singapore, or with `MANINA_API_KEY` going straight to llm.manina.ai, it is shorter.
+The model takes about 0.1 s; the rest is the driver's screenshot and the network. The MIUI home screen is slow because the driver's own screenshot takes 3.6 s there (a plain Appium screenshot measured the same). The plugin shrinks each screenshot to a 540 px wide JPEG before upload (about 55 to 115 KB instead of 1 to 2 MB), which cut the round trip from 2.4 s to 1.1 s on the emulator.
 
+Real-device check on the Redmi: tapping C, 9, x, 6, = by description gave 54 on the Calculator; the Settings icon opened Settings; an absent element raised NoSuchElement; `manina: tap` worked.
 ## How it works
 
 1. `find_element("-manina", text)` takes a screenshot through your driver.
