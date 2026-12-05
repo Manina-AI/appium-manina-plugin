@@ -96,7 +96,19 @@ hit = driver.execute_script("manina: locate", {"description": "购物车图标"}
 
 模型本身约 0.1 秒，其余是 driver 截图和网络。MIUI 桌面慢，是因为 driver 自己在那里截图要 3.6 秒（直接用 Appium 截图也一样）。插件上传前把截图缩成 540 像素宽的 JPEG（约 55 到 115 KB，原图 1 到 2 MB），模拟器上往返从 2.4 秒降到 1.1 秒。
 
+### 安卓截图提速：MJPEG
+
+安卓上 `find_element` 的大头是 driver 自己截 PNG。UiAutomator2 可以把屏幕持续推成 MJPEG 视频流，截图直接取最新一帧。加两个 capability：
+
+```python
+options.set_capability("appium:mjpegServerPort", 7810)
+options.set_capability("appium:mjpegScreenshotUrl", "http://127.0.0.1:7810")
+```
+
+Redmi 计算器上，截图从 639 ms 降到 10 ms，整个 `find_element` 从 1,695 ms 降到 1,097 ms（中位数，6 轮），9 x 6 = 54 照样通过。流里的画面可能比屏幕晚约 0.1 秒，点击后照常等界面稳定再找。剩下的时间是到 API 的网络往返。
+
 Redmi 真机验证：用描述依次点 C、9、×、6、=，计算器显示 54；点设置图标打开了设置；不存在的元素报 NoSuchElement；`manina: tap` 正常。
+
 ## 原理
 
 1. `find_element("-manina", 描述)` 通过你的 driver 截一张图。

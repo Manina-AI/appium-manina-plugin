@@ -96,7 +96,19 @@ Measured 2026-12-05 from Asia to the Singapore API, Appium 3 + UiAutomator2, 10 
 
 The model takes about 0.1 s; the rest is the driver's screenshot and the network. The MIUI home screen is slow because the driver's own screenshot takes 3.6 s there (a plain Appium screenshot measured the same). The plugin shrinks each screenshot to a 540 px wide JPEG before upload (about 55 to 115 KB instead of 1 to 2 MB), which cut the round trip from 2.4 s to 1.1 s on the emulator.
 
+### Faster screenshots on Android: MJPEG
+
+Most of a `find_element` on Android is the driver's own PNG screenshot. UiAutomator2 can instead stream the screen as MJPEG and answer screenshots from the latest frame. Add two capabilities:
+
+```python
+options.set_capability("appium:mjpegServerPort", 7810)
+options.set_capability("appium:mjpegScreenshotUrl", "http://127.0.0.1:7810")
+```
+
+On the Redmi Calculator this took the screenshot from 639 ms to 10 ms and the whole `find_element` from 1,695 ms to 1,097 ms (p50, 6 runs), and the 9 x 6 = 54 check still passed. The frame can trail the screen by about 0.1 s, so keep waiting for the screen to settle after a tap as you would anyway. What is left is the network round trip to the API.
+
 Real-device check on the Redmi: tapping C, 9, x, 6, = by description gave 54 on the Calculator; the Settings icon opened Settings; an absent element raised NoSuchElement; `manina: tap` worked.
+
 ## How it works
 
 1. `find_element("-manina", text)` takes a screenshot through your driver.
