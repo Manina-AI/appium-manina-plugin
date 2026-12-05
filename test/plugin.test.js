@@ -89,18 +89,44 @@ test('API key path posts to /v1/locate with the key', async () => {
   assert.deepEqual(JSON.parse(req.init.body), { image: 'AAAA', text: 'Login', min_present: 0.6 });
 });
 
-test('account path refreshes the ID token and posts to the account route', async () => {
+test('signed in, older server: no session key, falls back to the account route', async () => {
   const urls = [];
   const fetchImpl = async (url, init) => {
     urls.push(url);
     if (url.startsWith('https://securetoken')) return new Response(JSON.stringify({ id_token: 'idt', expires_in: '3600' }));
+    if (url.endsWith('/api/account/api-keys')) return new Response('{"error":"invalid"}', { status: 400 });
     assert.equal(init.headers.Authorization, 'Bearer idt');
     return new Response(JSON.stringify({ ...hit, present_prob: 0.8, confidence: 0.55 }));
   };
   const locate = makeLocator({ apiKey: '', account: { type: 'oauth', refresh: 'r', firebaseApiKey: 'k', env: { api: 'https://api.example' } }, fetchImpl });
   const out = await locate('AAAA', 'Login', 0.6);
-  assert.equal(urls[1], 'https://api.example/api/playground/locate');
+  assert.equal(urls.at(-1), 'https://api.example/api/playground/locate');
   assert.equal(out.on_screen, false); // confidence 0.55 < 0.6
+});
+
+test('signed in: mints a session key, goes straight to /v1/locate, re-mints once on 401', async () => {
+  process.env.MANINA_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'manina-'));
+  const calls = []; let minted = 0, refused = false;
+  const fetchImpl = async (url, init) => {
+    calls.push([url, init.headers?.Authorization]);
+    if (url.startsWith('https://securetoken')) return new Response(JSON.stringify({ id_token: 'idt', expires_in: '3600' }));
+    if (url.endsWith('/api/account/api-keys')) {
+      assert.equal(JSON.parse(init.body).kind, 'session');
+      minted++;
+      return new Response(JSON.stringify({ key: 'hsk_live_s' + minted, apiKey: { id: 'id' + minted, kind: 'session', expiresAt: Date.now() + 86400e3 } }), { status: 201 });
+    }
+    if (url.endsWith('/v1/locate') && init.headers.Authorization === 'Bearer hsk_live_s1' && !refused) { refused = true; return new Response('{}', { status: 401 }); }
+    return new Response(JSON.stringify(hit));
+  };
+  const locate = makeLocator({ apiKey: '', account: { type: 'oauth', refresh: 'r', firebaseApiKey: 'k', env: { api: 'https://api.example' } }, fetchImpl });
+  await locate('AAAA', 'Login', 0.6);
+  await locate('AAAA', 'Login', 0.6);
+  const direct = calls.filter(([u]) => u.endsWith('/v1/locate')).map(([, a]) => a);
+  assert.deepEqual(direct, ['Bearer hsk_live_s1', 'Bearer hsk_live_s2', 'Bearer hsk_live_s2']);
+  assert.equal(minted, 2);
+  assert.equal(savedAccount().sessionKey.key, 'hsk_live_s2');
+  assert.ok(!calls.some(([u]) => u.includes('/api/playground/')));
+  delete process.env.MANINA_CONFIG_DIR;
 });
 
 test('402 explains how to top up; signed out explains how to sign in', async () => {
