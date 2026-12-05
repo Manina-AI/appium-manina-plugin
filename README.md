@@ -84,6 +84,19 @@ If the element is not on screen, `find_element` raises `NoSuchElementError` (and
 
 `npx appium-manina status` shows which account or key is in use; `npx appium-manina logout` signs out.
 
+## Speed
+
+Measured 2026-12-05, Android emulator (1080x2400), Appium 3 + UiAutomator2, from Asia to the Singapore API, 10 runs:
+
+| Step | p50 |
+| --- | --- |
+| Driver screenshot | 522 ms |
+| Locate round trip (upload + model + answer) | 1,096 ms |
+| of which the model on the server | 102 ms |
+| Whole `find_element` | 1,615 ms |
+
+The plugin shrinks each screenshot to a 540 px wide JPEG before upload (about 80 KB instead of 1 to 2 MB), which cut the round trip from 2.4 s to 1.1 s in the same test. Most of what remains is the driver's screenshot and the network; closer to Singapore, or with `MANINA_API_KEY` going straight to llm.manina.ai, it is shorter.
+
 ## How it works
 
 1. `find_element("-manina", text)` takes a screenshot through your driver.

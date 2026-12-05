@@ -116,3 +116,17 @@ test('reads the Manina CLI session from MANINA_CONFIG_DIR', () => {
   assert.equal(savedAccount().email, 'a@b.c');
   delete process.env.MANINA_CONFIG_DIR;
 });
+
+test('shrink: a real 1080x2400 PNG goes up as a 540 px JPEG, taps map back to device pixels', async () => {
+  const { PNG } = await import('pngjs');
+  const big = new PNG({ width: 1080, height: 2400 });
+  big.data.fill(200);
+  const p = plugin({ ...hit, point: { x: 270, y: 600 }, box: [200, 550, 340, 650] });
+  const d = { ...fakeDriver({ width: 1080, height: 2400, windowWidth: 1080 }), getScreenshot: async () => PNG.sync.write(big).toString('base64') };
+  let sentWidth;
+  p.locator = async (image) => { sentWidth = imageSize(image).width; return { ...hit, point: { x: 270, y: 600 }, box: [200, 550, 340, 650] }; };
+  const el = await p.findElement(null, d, STRATEGY, 'center');
+  await p.click(null, d, el.ELEMENT);
+  assert.equal(sentWidth, 540);
+  assert.deepEqual([d.calls[0][0].actions[0].x, d.calls[0][0].actions[0].y], [540, 1200]);
+});

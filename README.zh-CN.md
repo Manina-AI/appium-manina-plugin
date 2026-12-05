@@ -84,6 +84,19 @@ hit = driver.execute_script("manina: locate", {"description": "购物车图标"}
 
 `npx appium-manina status` 查看当前用的是哪个账户或 key，`npx appium-manina logout` 退出登录。
 
+## 速度
+
+2026-12-05 实测：安卓模拟器（1080x2400），Appium 3 + UiAutomator2，从亚洲连新加坡 API，10 轮：
+
+| 步骤 | 中位数 |
+| --- | --- |
+| driver 截图 | 522 ms |
+| 定位往返（上传 + 模型 + 返回） | 1,096 ms |
+| 其中服务端模型 | 102 ms |
+| 整个 `find_element` | 1,615 ms |
+
+插件在上传前把截图缩成 540 像素宽的 JPEG（约 80 KB，原图 1 到 2 MB），同一测试里往返从 2.4 秒降到 1.1 秒。剩下的时间主要是 driver 截图和网络；离新加坡更近，或者用 `MANINA_API_KEY` 直连 llm.manina.ai，会更快。
+
 ## 原理
 
 1. `find_element("-manina", 描述)` 通过你的 driver 截一张图。
