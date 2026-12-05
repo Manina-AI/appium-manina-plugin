@@ -1,0 +1,19 @@
+{
+  "name": "appium-manina-plugin",
+  "version": "0.1.0",
+  "description": "Find iOS and Android elements by a plain-language description in Appium: driver.find_element('-manina', 'blue Login button'). Powered by the Manina phone-use model.",
+  "type": "module",
+  "main": "lib/plugin.js",
+  "bin": { "appium-manina": "bin/appium-manina.js" },
+  "files": ["lib", "bin", "README.md", "README.zh-CN.md", "LICENSE"],
+  "scripts": { "test": "node --test test/*.test.js" },
+  "appium": { "pluginName": "manina", "mainClass": "ManinaPlugin" },
+  "peerDependencies": { "appium": "^2.0.0 || ^3.0.0 || ^4.0.0" },
+  "devDependencies": { "appium": "^4.0.2" },
+  "engines": { "node": ">=20" },
+  "keywords": ["appium", "appium-plugin", "ai", "mobile-testing", "ios", "android", "locator", "visual-testing", "gui-grounding", "manina"],
+  "homepage": "https://manina.ai/llm",
+  "repository": { "type": "git", "url": "git+https://github.com/Manina-AI/appium-manina-plugin.git" },
+  "license": "MIT",
+  "author": "Manina AI <i@manina.ai>"
+}
