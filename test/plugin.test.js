@@ -106,7 +106,7 @@ test('account path refreshes the ID token and posts to the account route', async
 test('402 explains how to top up; signed out explains how to sign in', async () => {
   const locate = makeLocator({ apiKey: 'k', fetchImpl: async () => new Response('{"error":"insufficient"}', { status: 402 }) });
   await assert.rejects(locate('A', 'x', 0.5), /top up/);
-  assert.throws(() => makeLocator({ apiKey: '', account: undefined }), /appium-manina login/);
+  assert.throws(() => makeLocator({ apiKey: '', account: null }), /appium-manina login/);
 });
 
 test('reads the Manina CLI session from MANINA_CONFIG_DIR', () => {
