@@ -86,15 +86,14 @@ If the element is not on screen, `find_element` raises `NoSuchElementError` (and
 
 ## Speed
 
-Measured 2026-12-05 from Asia to the Singapore API, Appium 3 + UiAutomator2, 10 runs each, p50:
+Measured 2026-12-06 from Asia to the Singapore API, Appium 3, signed in (an API key takes the same path and measured the same), p50 of 8 to 11 runs:
 
 | Device and screen | Driver screenshot | Locate round trip | of which the model | Whole `find_element` |
 | --- | --- | --- | --- | --- |
-| Redmi Note 11 (Android 13), Calculator | 696 ms | 831 ms | 101 ms | 1,579 ms |
-| Redmi Note 11, MIUI home screen | 3,648 ms | 1,076 ms | 104 ms | 4,782 ms |
-| Android emulator (1080x2400), home screen | 522 ms | 1,096 ms | 102 ms | 1,615 ms |
+| Redmi Note 11 (Android 13), Calculator, MJPEG on | 10 ms | 540 ms | 104 ms | 554 ms |
+| iPhone 15 (iOS), Calculator | 195 ms | 536 ms | 84 ms | 741 ms |
 
-The model takes about 0.1 s; the rest is the driver's screenshot and the network. The MIUI home screen is slow because the driver's own screenshot takes 3.6 s there (a plain Appium screenshot measured the same). The plugin shrinks each screenshot to a 540 px wide JPEG before upload (about 55 to 115 KB instead of 1 to 2 MB), which cut the round trip from 2.4 s to 1.1 s on the emulator.
+The model takes about 0.1 s; the rest is the driver's screenshot and the network. Signed in, the plugin sends your session token straight to the model API, the same way an API key is sent, so both run at the same speed. The plugin shrinks each screenshot to a 540 px wide JPEG before upload (about 30 to 115 KB instead of 1 to 2 MB). Without MJPEG, the Android driver's own PNG screenshot adds about 0.6 s (3.6 s on the MIUI home screen).
 
 ### Faster screenshots on Android: MJPEG
 

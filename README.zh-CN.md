@@ -86,15 +86,14 @@ hit = driver.execute_script("manina: locate", {"description": "购物车图标"}
 
 ## 速度
 
-2026-12-05 实测，从亚洲连新加坡 API，Appium 3 + UiAutomator2，每项 10 轮，取中位数：
+2026-12-06 实测，从亚洲连新加坡 API，Appium 3，登录状态（API key 走同一条路，实测一样快），每项 8 到 11 轮取中位数：
 
 | 设备和界面 | driver 截图 | 定位往返 | 其中模型 | 整个 `find_element` |
 | --- | --- | --- | --- | --- |
-| Redmi Note 11（Android 13），计算器 | 696 ms | 831 ms | 101 ms | 1,579 ms |
-| Redmi Note 11，MIUI 桌面 | 3,648 ms | 1,076 ms | 104 ms | 4,782 ms |
-| 安卓模拟器（1080x2400），桌面 | 522 ms | 1,096 ms | 102 ms | 1,615 ms |
+| Redmi Note 11（Android 13），计算器，开 MJPEG | 10 ms | 540 ms | 104 ms | 554 ms |
+| iPhone 15（iOS），计算器 | 195 ms | 536 ms | 84 ms | 741 ms |
 
-模型本身约 0.1 秒，其余是 driver 截图和网络。MIUI 桌面慢，是因为 driver 自己在那里截图要 3.6 秒（直接用 Appium 截图也一样）。插件上传前把截图缩成 540 像素宽的 JPEG（约 55 到 115 KB，原图 1 到 2 MB），模拟器上往返从 2.4 秒降到 1.1 秒。
+模型本身约 0.1 秒，其余是 driver 截图和网络。登录状态下，插件把登录凭证直接发给模型 API，和 API key 的发法一样，所以两者一样快。插件上传前把截图缩成 540 像素宽的 JPEG（约 30 到 115 KB，原图 1 到 2 MB）。不开 MJPEG 时，安卓 driver 自己截 PNG 要多花约 0.6 秒（MIUI 桌面上要 3.6 秒）。
 
 ### 安卓截图提速：MJPEG
 

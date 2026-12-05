@@ -1,6 +1,6 @@
 {
   "name": "appium-manina-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find iOS and Android elements by a plain-language description in Appium: driver.find_element('-manina', 'blue Login button'). Powered by the Manina phone-use model.",
   "type": "module",
   "main": "lib/plugin.js",
