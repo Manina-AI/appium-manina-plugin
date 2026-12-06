@@ -1,6 +1,6 @@
 {
   "name": "appium-manina-plugin",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Find iOS and Android elements by a plain-language description in Appium: driver.find_element('-manina', 'blue Login button'). Powered by the Manina phone-use model.",
   "type": "module",
   "main": "lib/plugin.js",
@@ -40,9 +40,16 @@
     "locator",
     "visual-testing",
     "gui-grounding",
-    "manina"
+    "manina",
+    "test-automation",
+    "xcuitest",
+    "uiautomator2",
+    "computer-vision",
+    "llm",
+    "webview",
+    "flutter"
   ],
-  "homepage": "https://manina.ai/llm",
+  "homepage": "https://manina.ai/llm?ref=npm-appium-plugin",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Manina-AI/appium-manina-plugin.git"

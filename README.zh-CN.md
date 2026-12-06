@@ -8,11 +8,13 @@
 driver.find_element("-manina", "蓝色的登录按钮").click()
 ```
 
-不用 ID，不用 XPath，也不用可访问性标签。插件先截一张图，让 [Manina](https://manina.ai/llm) 手机操作模型找出元素位置，再点击。App 改版换了 ID 照样能用；没有元素树的界面也能用，比如游戏、Flutter 和 Unity 画布、WebView、地图、相机预览；iOS 和 Android 用同一句描述。
+不用 ID，不用 XPath，也不用可访问性标签。插件先截一张图，让 [Manina](https://manina.ai/llm?ref=gh-appium-plugin) 手机操作模型找出元素位置，再点击。App 改版换了 ID 照样能用；没有元素树的界面也能用，比如游戏、Flutter 和 Unity 画布、WebView、地图、相机预览；iOS 和 Android 用同一句描述。
 
 - 服务端每次定位约 0.1 秒；每 1,000 次 $0.30，出错不收费。
 - 适用于任何能截图、能执行 W3C 动作的 Appium driver（XCUITest、UiAutomator2、Espresso）。
 - 付费调用不保留截图。
+
+**先在浏览器里试模型：** [Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin)，不用安装。
 
 ## 快速上手
 
@@ -116,9 +118,31 @@ Redmi 真机验证：用描述依次点 C、9、×、6、=，计算器显示 54�
 
 其他定位方式和命令原样交给你的 driver。
 
+## 常见问题
+
+### Appium 里没有 ID、XPath 和可访问性标签，怎么找元素？
+
+装上这个插件，直接描述元素：`driver.find_element("-manina", "蓝色的登录按钮")`。插件把截图发给视觉模型，拿回元素位置，完全不依赖元素树。
+
+### 没有可用元素树的界面能用吗？
+
+能。游戏、画布、地图、相机预览、WebView 和纯图标按钮都按截图定位。ID 或可访问性标签稳定可用的地方继续用它们，更快也不花钱。
+
+### 和 Appium 自带的 `-image` 定位、OpenCV 模板匹配有什么区别？
+
+模板匹配要准备参考图，尺寸、主题、语言一变就失效。这里写一句话就行，iOS 和安卓用同一句，模型还会告诉你元素到底在不在屏幕上。
+
+### 多少钱？截图会保存吗？
+
+每 1,000 次定位 $0.30，失败的调用不收费，新账户送 $1 免费额度。付费调用的截图不保留。可以先在浏览器里试模型：[Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin)。
+
+### 支持哪些客户端和 driver？
+
+任何能截图、能执行 W3C 动作的 Appium 3 driver（XCUITest、UiAutomator2、Espresso），Python、Java、JavaScript、Ruby、C# 都行。只能发内置策略的客户端用 `manina: tap` 和 `manina: locate`。
+
 ## 链接
 
-- 模型、Playground 和价格：[manina.ai/llm](https://manina.ai/llm)
+- 模型、Playground 和价格：[manina.ai/llm](https://manina.ai/llm?ref=gh-appium-plugin)
 - 定位 API 文档：[manina.ai/docs/api-locate](https://manina.ai/docs/api-locate)
 - 报告定位错误：把调用的 id 传给 [`POST /v1/report`](https://manina.ai/docs/api-report)
 

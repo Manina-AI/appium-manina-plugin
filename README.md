@@ -8,11 +8,13 @@ Find iOS and Android elements in Appium by describing them in plain language:
 driver.find_element("-manina", "blue Login button").click()
 ```
 
-No IDs, no XPath, no accessibility labels. The plugin takes a screenshot, asks the [Manina](https://manina.ai/llm) phone-use model where the element is, and taps it. It keeps working when an app redesign renames IDs, on screens with no element tree (games, Flutter and Unity canvases, WebViews, maps, camera views), and with the same description on iOS and Android.
+No IDs, no XPath, no accessibility labels. The plugin takes a screenshot, asks the [Manina](https://manina.ai/llm?ref=gh-appium-plugin) phone-use model where the element is, and taps it. It keeps working when an app redesign renames IDs, on screens with no element tree (games, Flutter and Unity canvases, WebViews, maps, camera views), and with the same description on iOS and Android.
 
 - About 0.1 s per locate on the server; $0.30 per 1,000 calls, errors free.
 - Works with any Appium driver that can take a screenshot and perform W3C actions (XCUITest, UiAutomator2, Espresso).
 - Screenshots on paid calls are not kept.
+
+**Try the model in your browser:** [Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin), no install needed.
 
 ## Quick start
 
@@ -116,9 +118,31 @@ Real-device check on the Redmi: tapping C, 9, x, 6, = by description gave 54 on 
 
 Every other locator strategy and command goes straight to your driver.
 
+## FAQ
+
+### How do I find an element in Appium without an ID, XPath or accessibility label?
+
+Install this plugin and describe the element: `driver.find_element("-manina", "blue Login button")`. The plugin sends a screenshot to a vision model and returns the element's position, so it does not need the element tree at all.
+
+### Does it work on screens with no usable element tree?
+
+Yes. Games, canvases, maps, camera previews, WebViews and icon-only buttons are located from the screenshot. Where an ID or accessibility label exists and is stable, keep using it: it is faster and free.
+
+### How is it different from Appium's `-image` locator or OpenCV template matching?
+
+Template matching needs a reference image and breaks when size, theme or language change. Here you write a sentence, the same one on iOS and Android, and the model also reports whether the element is on screen at all.
+
+### What does it cost, and are screenshots stored?
+
+$0.30 per 1,000 locate calls, failed calls are free, and new accounts get $1 of free credit. Screenshots on paid calls are not kept. Try the model in your browser first: [Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin).
+
+### Which clients and drivers work?
+
+Any Appium 3 driver that can take a screenshot and perform W3C actions (XCUITest, UiAutomator2, Espresso), from Python, Java, JavaScript, Ruby or C#. Clients that only send built-in strategies can use `manina: tap` and `manina: locate`.
+
 ## Links
 
-- Model, Playground and pricing: [manina.ai/llm](https://manina.ai/llm)
+- Model, Playground and pricing: [manina.ai/llm](https://manina.ai/llm?ref=gh-appium-plugin)
 - Locate API reference: [manina.ai/docs/api-locate](https://manina.ai/docs/api-locate)
 - Report a bad locate: pass the call's id to [`POST /v1/report`](https://manina.ai/docs/api-report)
 
