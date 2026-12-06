@@ -24,7 +24,7 @@ driver.find_element("-manina", "蓝色的登录按钮").click()
    appium plugin install --source=npm appium-manina-plugin
    ```
 
-2. 登录（新账户送 $1 免费额度）
+2. 登录（调用使用预充值额度，$5 起充；网页 Playground 新账户送 $0.50 免费额度）
 
    ```sh
    npx appium-manina login
@@ -134,7 +134,7 @@ Redmi 真机验证：用描述依次点 C、9、×、6、=，计算器显示 54�
 
 ### 多少钱？截图会保存吗？
 
-每 1,000 次定位 $0.30，失败的调用不收费，新账户送 $1 免费额度。付费调用的截图不保留。可以先在浏览器里试模型：[Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin)。
+每 1,000 次定位 $0.30，失败的调用不收费，调用使用预充值额度（$5 起充；网页 Playground 新账户送 $0.50 免费额度）。付费调用的截图不保留。可以先在浏览器里试模型：[Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin)。
 
 ### 支持哪些客户端和 driver？
 
