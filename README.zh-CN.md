@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文
 
+**[浏览器在线试玩 Manina-4B → manina.ai/llm](https://manina.ai/llm?utm_source=github&utm_medium=readme&utm_content=appium-manina-plugin)**
+
 在 Appium 里用一句话描述来找 iOS 和 Android 元素：
 
 ```python
@@ -10,11 +12,25 @@ driver.find_element("-manina", "蓝色的登录按钮").click()
 
 不用 ID，不用 XPath，也不用可访问性标签。插件先截一张图，让 [Manina](https://manina.ai/llm?ref=gh-appium-plugin) 手机操作模型找出元素位置，再点击。App 改版换了 ID 照样能用；没有元素树的界面也能用，比如游戏、Flutter 和 Unity 画布、WebView、地图、相机预览；iOS 和 Android 用同一句描述。
 
-- 服务端每次定位约 0.1 秒；每 1,000 次 $0.30，出错不收费。
+- 服务端每次定位 100~300 ms；每 1,000 次 $0.30，出错不收费。
 - 适用于任何能截图、能执行 W3C 动作的 Appium driver（XCUITest、UiAutomator2、Espresso）。
 - 付费调用不保留截图。
 
 **先在浏览器里试模型：** [Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin)，不用安装。
+
+## 快速上手：5 行代码定位一个元素
+
+先在 [manina.ai/llm](https://manina.ai/llm?utm_source=github&utm_medium=readme&utm_content=appium-manina-plugin) 拿一个 API key，再把截图和一句话描述的目标发给 `POST /v1/locate`：
+
+```python
+import base64, requests
+img = base64.b64encode(open("screenshot.png", "rb").read()).decode()
+r = requests.post("https://llm.manina.ai/v1/locate", json={"image": img, "text": "蓝色的登录按钮"},
+                  headers={"Authorization": "Bearer hsk_live_..."}).json()
+print(r["point"] if r["on_screen"] else "不在屏幕上")  # {'x': 1203, 'y': 330}
+```
+
+`point` 是点击位置，单位是你发送的截图的像素；`on_screen` 为 `false` 时不要点。每次成功应答 $0.0003，出错不收费，注册送 $0.10 额度。完整说明：[Locate API](https://manina.ai/zh/docs/api-locate)。
 
 ## 快速上手
 
@@ -95,7 +111,7 @@ hit = driver.execute_script("manina: locate", {"description": "购物车图标"}
 | Redmi Note 11（Android 13），计算器，开 MJPEG | 10 ms | 540 ms | 104 ms | 554 ms |
 | iPhone 15（iOS），计算器 | 195 ms | 536 ms | 84 ms | 741 ms |
 
-模型本身约 0.1 秒，其余是 driver 截图和网络。登录状态下，插件把登录凭证直接发给模型 API，和 API key 的发法一样，所以两者一样快。插件上传前把截图缩成 540 像素宽的 JPEG（约 30 到 115 KB，原图 1 到 2 MB）。不开 MJPEG 时，安卓 driver 自己截 PNG 要多花约 0.6 秒（MIUI 桌面上要 3.6 秒）。
+模型本身 100~300 ms，其余是 driver 截图和网络。登录状态下，插件把登录凭证直接发给模型 API，和 API key 的发法一样，所以两者一样快。插件上传前把截图缩成 540 像素宽的 JPEG（约 30 到 115 KB，原图 1 到 2 MB）。不开 MJPEG 时，安卓 driver 自己截 PNG 要多花约 0.6 秒（MIUI 桌面上要 3.6 秒）。
 
 ### 安卓截图提速：MJPEG
 
