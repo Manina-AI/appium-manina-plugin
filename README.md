@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-CN.md)
 
+**[Try Manina-4B in browser → manina.ai/llm](https://manina.ai/llm?utm_source=github&utm_medium=readme&utm_content=appium-manina-plugin)**
+
 Find iOS and Android elements in Appium by describing them in plain language:
 
 ```python
@@ -10,11 +12,25 @@ driver.find_element("-manina", "blue Login button").click()
 
 No IDs, no XPath, no accessibility labels. The plugin takes a screenshot, asks the [Manina](https://manina.ai/llm?ref=gh-appium-plugin) phone-use model where the element is, and taps it. It keeps working when an app redesign renames IDs, on screens with no element tree (games, Flutter and Unity canvases, WebViews, maps, camera views), and with the same description on iOS and Android.
 
-- About 0.1 s per locate on the server; $0.30 per 1,000 calls, errors free.
+- 100~300 ms per locate on the server; $0.30 per 1,000 calls, errors free.
 - Works with any Appium driver that can take a screenshot and perform W3C actions (XCUITest, UiAutomator2, Espresso).
 - Screenshots on paid calls are not kept.
 
 **Try the model in your browser:** [Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin), no install needed.
+
+## Quickstart: locate an element in 5 lines
+
+Get an API key at [manina.ai/llm](https://manina.ai/llm?utm_source=github&utm_medium=readme&utm_content=appium-manina-plugin), then send a screenshot and a plain-language target to `POST /v1/locate`:
+
+```python
+import base64, requests
+img = base64.b64encode(open("screenshot.png", "rb").read()).decode()
+r = requests.post("https://llm.manina.ai/v1/locate", json={"image": img, "text": "blue Login button"},
+                  headers={"Authorization": "Bearer hsk_live_..."}).json()
+print(r["point"] if r["on_screen"] else "not on screen")  # {'x': 1203, 'y': 330}
+```
+
+`point` is the tap point in the pixels of the screenshot you sent; don't tap when `on_screen` is `false`. $0.0003 per answered call, errors free, $0.10 signup credit. Full reference: [Locate API](https://manina.ai/docs/api-locate).
 
 ## Quick start
 
@@ -95,7 +111,7 @@ Measured 2026-12-06 from Asia to the Singapore API, Appium 3, signed in (an API 
 | Redmi Note 11 (Android 13), Calculator, MJPEG on | 10 ms | 540 ms | 104 ms | 554 ms |
 | iPhone 15 (iOS), Calculator | 195 ms | 536 ms | 84 ms | 741 ms |
 
-The model takes about 0.1 s; the rest is the driver's screenshot and the network. Signed in, the plugin sends your session token straight to the model API, the same way an API key is sent, so both run at the same speed. The plugin shrinks each screenshot to a 540 px wide JPEG before upload (about 30 to 115 KB instead of 1 to 2 MB). Without MJPEG, the Android driver's own PNG screenshot adds about 0.6 s (3.6 s on the MIUI home screen).
+The model takes 100~300 ms; the rest is the driver's screenshot and the network. Signed in, the plugin sends your session token straight to the model API, the same way an API key is sent, so both run at the same speed. The plugin shrinks each screenshot to a 540 px wide JPEG before upload (about 30 to 115 KB instead of 1 to 2 MB). Without MJPEG, the Android driver's own PNG screenshot adds about 0.6 s (3.6 s on the MIUI home screen).
 
 ### Faster screenshots on Android: MJPEG
 
