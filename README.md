@@ -40,7 +40,7 @@ print(r["point"] if r["on_screen"] else "not on screen")  # {'x': 1203, 'y': 330
    appium plugin install --source=npm appium-manina-plugin
    ```
 
-2. Sign in (calls use prepaid credit, top-ups from $10; new accounts get $0.50 of free credit in the web Playground)
+2. Sign in (calls use prepaid credit, top-ups from $10; an eligible account's $0.10 signup credit is spent first)
 
    ```sh
    npx appium-manina login
@@ -150,7 +150,7 @@ Template matching needs a reference image and breaks when size, theme or languag
 
 ### What does it cost, and are screenshots stored?
 
-$0.30 per 1,000 locate calls, failed calls are free, and calls use prepaid credit (top-ups from $10; new accounts get $0.50 of free credit in the web Playground). Screenshots on paid calls are not kept. Try the model in your browser first: [Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin).
+$0.30 per 1,000 locate calls, failed calls are free, and calls use prepaid credit (top-ups from $10; an eligible account's $0.10 signup credit is spent first). Screenshots on paid calls are not kept. Try the model in your browser first: [Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin).
 
 ### Which clients and drivers work?
 

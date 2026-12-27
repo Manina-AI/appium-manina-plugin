@@ -40,7 +40,7 @@ print(r["point"] if r["on_screen"] else "不在屏幕上")  # {'x': 1203, 'y': 3
    appium plugin install --source=npm appium-manina-plugin
    ```
 
-2. 登录（调用使用预充值额度，$10 起充；网页 Playground 新账户送 $0.50 免费额度）
+2. 登录（调用使用预充值额度，$10 起充；符合条件的新账户注册赠送的 $0.10 额度会先被扣用）
 
    ```sh
    npx appium-manina login
@@ -150,7 +150,7 @@ Redmi 真机验证：用描述依次点 C、9、×、6、=，计算器显示 54�
 
 ### 多少钱？截图会保存吗？
 
-每 1,000 次定位 $0.30，失败的调用不收费，调用使用预充值额度（$10 起充；网页 Playground 新账户送 $0.50 免费额度）。付费调用的截图不保留。可以先在浏览器里试模型：[Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin)。
+每 1,000 次定位 $0.30，失败的调用不收费，调用使用预充值额度（$10 起充；符合条件的新账户注册赠送的 $0.10 额度会先被扣用）。付费调用的截图不保留。可以先在浏览器里试模型：[Manina Playground](https://manina.ai/llm?ref=gh-appium-plugin)。
 
 ### 支持哪些客户端和 driver？
 
